@@ -554,7 +554,7 @@ function nextLecture(l){
         ${t ? `<li>${ICO.tix}${price(t.price)}${l.includes ? `, includes ${esc(l.includes)}` : ""}</li>` : ""}
       </ul>
       <div class="ev-buy">
-        ${l.going ? `<p class="going"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span><b class="num">${l.going} people</b> have already booked</span></p>` : ""}
+        ${l.going ? `<p class="going"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span><b class="num">${l.going} seats</b> booked so far</span></p>` : ""}
         <fieldset class="tiers"${l.tiers.length > 1 ? "" : " hidden"}><legend>Choose a ticket</legend>${l.tiers.map((t,i) => `<label class="tier" for="tier-${l.id}-${i}"><span><input type="radio" name="tier-${l.id}" id="tier-${l.id}-${i}" value="${i}"> <b>${esc(t.name)}</b></span><b class="num">${price(t.price)}</b></label>`).join("")}</fieldset>
         <div class="payslot"></div>
         <a class="more" href="#${l.id}">More about this lecture →</a>
@@ -618,8 +618,6 @@ const ICON = {
 
 const FAQ = [
   ["Do I need to know anything about the topic?", "Nope. Bring curiosity and questions."],
-  ["What does the ticket include?", "Your seat and a drink, which you have during the lecture."],
-  ["How do I hear about new lectures?", "Join the WhatsApp group. New lectures are announced there first, and members vote on upcoming topics and dates."],
   ["Should I come alone or with friends?", "Either works. Plenty of people come solo, plenty bring friends, and the room is easy to talk to."],
   ["Can I give a lecture, or host one at my venue?", "Yes, please. Send a WhatsApp message to +971 58 552 1801 with what you have in mind."]
 ];
@@ -674,7 +672,7 @@ function home(){
   </div></section>`;
 
   const faq = `<section class="sec" id="faq"><div class="wrap">
-    <div class="sec-head"><div class="caps lime">FAQ</div><h2>Frequently asked <em>questions.</em></h2></div>
+    <div class="sec-head"><h2>Frequently asked <em>questions.</em></h2></div>
     <div class="faq">${FAQ.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
   </div></section>`;
 
@@ -691,7 +689,7 @@ function home(){
   const nextLink = next && next.tiers[0] && next.tiers[0].ziinaLink;
   const stickyBook = next ? `<a class="stickybook" ${nextLink ? `href="${esc(nextLink)}" target="_blank" rel="noopener"` : `href="#home" data-jump="booking"`}><span><b>${esc(fullTitle(next))}</b> ${dp(next.date).day} ${dp(next.date).d} ${dp(next.date).mon}</span><span class="go">Book</span></a>` : "";
 
-  return shell(opening + why + top + more + gallery + pastSec + faq + communityBand()) + stickyBook;
+  return shell(opening + why + top + more + gallery + pastSec + faq) + stickyBook;
 }
 
 function lecturePage(l){
@@ -703,24 +701,25 @@ function lecturePage(l){
         <div class="caps lime">Lecture over drinks${done ? " · Already served" : ""}</div>
         <h1>${titleHTML(l)}</h1>
         ${l.subtitle ? `<p class="subtitle" style="font-family:var(--display);font-weight:500;font-size:1.5rem;margin-top:10px">${esc(l.subtitle)}</p>` : ""}
-        <p class="who">A talk with <b>${esc(l.speaker)}</b> · ${esc(l.designation || (l.role + (l.org ? `, ${l.org}` : "")))}</p>
+        <p class="who">A talk with <b>${esc(l.speaker)}</b>${l.bio ? "" : `, ${esc(l.role)}${l.org ? `, ${esc(l.org)}` : ""}`}</p>
         <div class="facts num">
           <div><div class="k">Date</div><div class="v">${p.day} ${p.d} ${p.mon} ${p.y}</div></div>
-          <div><div class="k">Time</div><div class="v">${timeRange(l)}</div></div>
+          ${done || !l.agenda ? `<div><div class="k">Time</div><div class="v">${timeRange(l)}</div></div>` : ""}
           <div><div class="k">Venue</div><div class="v">${esc(l.venue)}, ${esc(l.area)}${l.mapUrl ? ` · <a href="${esc(l.mapUrl)}" target="_blank" rel="noopener">Map ↗</a>` : ""}</div></div>
+          ${!done && l.tiers[0] ? `<div><div class="k">Ticket</div><div class="v">${price(l.tiers[0].price)}${l.includes ? `, includes ${esc(l.includes)}` : ""}</div></div>` : ""}
         </div>
-        ${done ? "" : bookingCard(l)}
-        <div class="block"><h2>The talk</h2>${(l.details && l.details.length ? l.details : [l.blurb]).map(p => `<p>${esc(p)}</p>`).join("")}</div>
-        ${l.bio ? `<div class="block"><h2>The speaker</h2><p>${esc(l.bio)}</p></div>` : ""}
-        ${done ? "" : `<div class="block"><h2>How the evening runs</h2><div class="run">
+        ${done ? "" : `<div class="block" style="margin-top:28px"><div class="run">
           ${(l.agenda || [[clock(l.start), "Arrive, grab your drink, find a seat"], ["Then", "The lecture, then Q&A"]]).map(([t,x]) => `<div><span class="k num">${esc(t)}</span><span>${esc(x)}</span></div>`).join("")}
           ${l.agenda ? "" : `<div><span class="k num">${clock(l.end)}</span><span>Wrap up, or stay and keep talking</span></div>`}
         </div></div>`}
+        ${done ? "" : bookingCard(l)}
+        <div class="block"><h2>The talk</h2>${(l.details && l.details.length ? l.details : [l.blurb]).map(p => `<p>${esc(p)}</p>`).join("")}</div>
+        ${l.bio ? `<div class="block"><h2>The speaker</h2><p>${esc(l.bio)}</p></div>` : ""}
       </div>
       <div class="side"><img src="${esc(l.poster)}" alt="Poster for ${esc(fullTitle(l))}"></div>
     </div>
   </div>`;
-  return shell(body + communityBand());
+  return shell(body);
 }
 
 function wirePayments(){
@@ -732,7 +731,7 @@ function wirePayments(){
       const t = sel ? l.tiers[+sel.value] : null;
       if (!t) slot.innerHTML = `<span class="btn btn-lime btn-wide" aria-disabled="true">Choose a ticket</span>`;
       else if (!t.ziinaLink) slot.innerHTML = `<span class="btn btn-lime btn-wide" aria-disabled="true">Tickets opening soon</span>`;
-      else slot.innerHTML = ext(t.ziinaLink, `Book your seat · ${price(t.price)} <span aria-hidden="true">→</span>`, "btn btn-lime btn-wide") + `<p class="paynote">Includes ${esc(l.includes || "1 drink")} · Card, Apple Pay or Google Pay</p>`;
+      else slot.innerHTML = ext(t.ziinaLink, `Book your seat <span aria-hidden="true">→</span>`, "btn btn-lime btn-wide");
     };
     const first = card.querySelector("input:not(:disabled)");
     if (first) first.checked = true;
