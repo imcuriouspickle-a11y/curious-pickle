@@ -359,6 +359,19 @@ footer .r a{color:#D9E66A}
 .ev-facts svg,.ev-buy .more{color:#3E6B2C}
 .ev-poster img{box-shadow:0 26px 60px -30px rgba(1,46,20,.5)}
 .sticker{filter:drop-shadow(0 0 1.2px rgba(1,46,20,.55)) drop-shadow(0 14px 18px rgba(1,46,20,.18))}
+
+.ev-facts .map{margin-left:8px;font:700 .75rem var(--caps);letter-spacing:.04em;text-transform:uppercase;color:#3E6B2C;text-decoration:none;white-space:nowrap}
+.ev-facts .map:hover{text-decoration:underline}
+.ev-agenda{grid-area:agenda;list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+.ev-agenda li{display:grid;grid-template-columns:78px 1fr;gap:12px;font-size:.98rem}
+.ev-agenda .t{font-weight:700;color:#3E6B2C}
+.ev{grid-template-areas:"poster head" "poster facts" "poster agenda" "poster buy"}
+.going{flex:1 1 100%;display:flex;align-items:center;gap:10px;font-size:.95rem;margin:0}
+.going .dots{display:inline-flex}
+.going .dots i{width:22px;height:22px;border-radius:50%;border:2px solid #FFFFFF;margin-left:-7px;background:#3E6B2C}
+.going .dots i:first-child{margin-left:0;background:#D9E66A}
+.going .dots i:nth-child(2){background:#012E14}
+@media (max-width:880px){.ev{grid-template-areas:"poster head" "facts facts" "agenda agenda" "buy buy"}}
 </style>
 </head>
 <body>
@@ -394,7 +407,15 @@ const LECTURES = [
     org: "Lead of Astrophysics & AI at Al Sadeem Astronomy, Abu Dhabi",
     poster: "img/aliens.jpg",
     date: "2026-12-13", start: "16:00", end: "18:00",
-    venue: "The Stables", area: "Trade Centre", mapUrl: "",
+    venue: "The Stables", area: "Trade Centre",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=The%20Stables%20Dubai&query_place_id=ChIJYRu6U4tDXz4R5ErdJcfNtdA",
+    designation: "Astrophysicist and Lead of Astrophysics & AI at Al Sadeem Astronomy, Abu Dhabi",
+    going: 20,                                // people booked so far; shows "20 people are coming". Set to 0 to hide
+    agenda: [
+      ["4:00 PM", "Doors open. Grab your drink and a seat"],
+      ["4:30 PM", "The lecture, followed by Q&A"],
+      ["5:30 PM", "Social mixer"]
+    ],
     seatsLeft: null, capacity: null,
     includes: "1 drink",
     blurb: "It's the question that has fuelled myths, movies and late-night UFO sightings. Now space telescopes are searching distant worlds for clues.",
@@ -536,14 +557,16 @@ function nextLecture(l){
         <div class="caps lime">Our next lecture</div>
         <h2>${titleHTML(l)}</h2>
         ${l.subtitle ? `<p class="subtitle">${esc(l.subtitle)}</p>` : ""}
-        <p class="with">With ${esc(l.speaker)}, ${esc(l.role)}</p>
+        <p class="with">With ${esc(l.speaker)}, ${esc(l.designation || l.role)}</p>
       </div>
       <ul class="ev-facts num">
         <li>${ICO.cal}${p.day} ${p.d} ${p.mon}, ${timeRange(l)}</li>
-        <li>${ICO.pin}${l.mapUrl ? `<a href="${esc(l.mapUrl)}" target="_blank" rel="noopener">${esc(l.venue)}, ${esc(l.area)}</a>` : `${esc(l.venue)}, ${esc(l.area)}`}</li>
+        <li>${ICO.pin}<span>${esc(l.venue)}, ${esc(l.area)}${l.mapUrl ? ` <a class="map" href="${esc(l.mapUrl)}" target="_blank" rel="noopener">Open in Google Maps ↗</a>` : ""}</span></li>
         ${t ? `<li>${ICO.tix}${price(t.price)}${l.includes ? `, includes ${esc(l.includes)}` : ""}</li>` : ""}
       </ul>
+      ${l.agenda ? `<ol class="ev-agenda">${l.agenda.map(([t,x]) => `<li><span class="t num">${esc(t)}</span><span>${esc(x)}</span></li>`).join("")}</ol>` : ""}
       <div class="ev-buy">
+        ${l.going ? `<p class="going"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><b class="num">${l.going} people</b> are already coming</p>` : ""}
         <fieldset class="tiers"${l.tiers.length > 1 ? "" : " hidden"}><legend>Choose a ticket</legend>${l.tiers.map((t,i) => `<label class="tier" for="tier-${l.id}-${i}"><span><input type="radio" name="tier-${l.id}" id="tier-${l.id}-${i}" value="${i}"> <b>${esc(t.name)}</b></span><b class="num">${price(t.price)}</b></label>`).join("")}</fieldset>
         <div class="payslot"></div>
         <a class="more" href="#${l.id}">More about this lecture →</a>
@@ -691,7 +714,7 @@ function lecturePage(l){
         <div class="caps lime">Lecture over drinks · ${no(l.number)}${done ? " · Already served" : ""}</div>
         <h1>${titleHTML(l)}</h1>
         ${l.subtitle ? `<p class="subtitle" style="font-family:var(--display);font-weight:500;font-size:1.5rem;margin-top:10px">${esc(l.subtitle)}</p>` : ""}
-        <p class="who">A talk with <b>${esc(l.speaker)}</b> · ${esc(l.role)}${l.org ? `, ${esc(l.org)}` : ""}</p>
+        <p class="who">A talk with <b>${esc(l.speaker)}</b> · ${esc(l.designation || (l.role + (l.org ? `, ${l.org}` : "")))}</p>
         <div class="facts num">
           <div><div class="k">Date</div><div class="v">${p.day} ${p.d} ${p.mon} ${p.y}</div></div>
           <div><div class="k">Time</div><div class="v">${timeRange(l)}</div></div>
@@ -701,10 +724,8 @@ function lecturePage(l){
         <div class="block"><h2>The talk</h2>${(l.details && l.details.length ? l.details : [l.blurb]).map(p => `<p>${esc(p)}</p>`).join("")}</div>
         ${l.bio ? `<div class="block"><h2>The speaker</h2><p>${esc(l.bio)}</p></div>` : ""}
         ${done ? "" : `<div class="block"><h2>How the evening runs</h2><div class="run">
-          <div><span class="k num">${clock(l.start)}</span><span><b>Arrive</b>, ${l.includes ? "grab your drink" : "order a drink"}, find a seat</span></div>
-          <div><span class="k">Then</span><span><b>The lecture</b>. No background needed</span></div>
-          <div><span class="k">After</span><span><b>Q&amp;A and discussion</b> with the speaker</span></div>
-          <div><span class="k num">${clock(l.end)}</span><span><b>Wrap up</b>, or stay and keep talking</span></div>
+          ${(l.agenda || [[clock(l.start), "Arrive, grab your drink, find a seat"], ["Then", "The lecture, then Q&A"]]).map(([t,x]) => `<div><span class="k num">${esc(t)}</span><span>${esc(x)}</span></div>`).join("")}
+          <div><span class="k num">${clock(l.end)}</span><span>Wrap up, or stay and keep talking</span></div>
         </div></div>`}
       </div>
       <div class="side"><img src="${esc(l.poster)}" alt="Poster for ${esc(fullTitle(l))}"></div>
