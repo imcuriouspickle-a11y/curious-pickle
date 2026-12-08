@@ -377,6 +377,14 @@ footer .r a{color:#D9E66A}
 
 .book-lite{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin-top:28px}
 .book-lite .payslot{flex:0 1 340px}
+.promo{flex:1 1 100%;font-size:.9rem}
+.promo summary{cursor:pointer;display:inline-block;opacity:.8;text-decoration:underline;text-underline-offset:3px}
+.promo summary::-webkit-details-marker{display:none}
+.promo-form{display:flex;gap:8px;margin-top:10px;max-width:340px}
+.promo-form input{flex:1;min-width:0;padding:10px 14px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;text-transform:uppercase}
+.promo-form button{padding:10px 18px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:700 .78rem var(--caps);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.promo-msg{margin:8px 0 0;font-size:.88rem}
+.promo-msg:empty{display:none}
 .book-lite .cal{font:700 .78rem var(--caps);letter-spacing:.06em;text-transform:uppercase;color:#3E6B2C;text-decoration:none}
 </style>
 </head>
@@ -404,6 +412,10 @@ const GALLERY = [];
    - poster: an image in the img/ folder
    - ziinaLink: paste the Ziina payment link for that ticket (Ziina app → Payment links → New link).
      Leave it "" and the button shows "Tickets opening soon".
+   - codes: discount codes. For each code, make a separate Ziina link at the discounted price and add
+     { code: "PICKLE20", price: 88, ziinaLink: "https://pay.ziina.com/..." }.
+     A "Have a discount code?" link appears under the button once a lecture has at least one code.
+     Codes are not case sensitive. A link like curious-pickle.vercel.app/?code=PICKLE20#aliens applies it automatically.
    - Lectures whose date has passed move to "Already served" automatically. */
 const LECTURES = [
   {
@@ -436,7 +448,8 @@ const LECTURES = [
     bio: "Surender Ponnalagar is an astrophysicist and Lead of Astrophysics & AI at Al Sadeem Astronomy in Abu Dhabi, where he uses artificial intelligence to track satellites and space debris. He's also co-founder of CSTERC, which builds telescopes and runs science programmes whose students have been recognised by NASA for helping identify near-Earth asteroids.",
     tiers: [
       { name: "General admission", price: 110, ziinaLink: "https://pay.ziina.com/CuriousPickle/tb5cqKkD7" }
-    ]
+    ],
+    codes: []
   },
   {
     id: "architecture", number: 2,
@@ -523,10 +536,22 @@ const shell = inner => `
     </div>
   </div></footer>`;
 
+/* Discount codes: each code points to its own Ziina link at the lower price */
+const applied = {};
+const findCode = (l, c) => (l.codes || []).find(x => x.code.toLowerCase() === String(c || "").trim().toLowerCase());
+(() => { const c = new URLSearchParams(location.search).get("code"); if (c) LECTURES.forEach(l => { const m = findCode(l, c); if (m) applied[l.id] = m; }); })();
+function promoHTML(l){
+  if (!l.codes || !l.codes.length) return "";
+  return `<details class="promo"${applied[l.id] ? " open" : ""}><summary>Have a discount code?</summary>
+    <form class="promo-form"><input type="text" name="code" placeholder="Enter code" autocomplete="off" aria-label="Discount code" value="${applied[l.id] ? esc(applied[l.id].code) : ""}"><button type="submit">Apply</button></form>
+    <p class="promo-msg" aria-live="polite"></p></details>`;
+}
+
 function bookingCard(l){
   return `<div class="book-lite" data-lecture="${l.id}">
     <fieldset class="tiers"${l.tiers.length > 1 ? "" : " hidden"}><legend>Choose a ticket</legend>${l.tiers.map((t,i) => `<label class="tier" for="tier-${l.id}-${i}"><span><input type="radio" name="tier-${l.id}" id="tier-${l.id}-${i}" value="${i}"> <b>${esc(t.name)}</b></span><b class="num">${price(t.price)}</b></label>`).join("")}</fieldset>
     <div class="payslot"></div>
+    ${promoHTML(l)}
     <a class="cal" href="${gcal(l)}" target="_blank" rel="noopener">Add to Google Calendar</a>
   </div>`;
 }
@@ -558,6 +583,7 @@ function nextLecture(l){
         ${l.going ? `<p class="going"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span><b class="num">${l.going} seats</b> booked so far</span></p>` : ""}
         <fieldset class="tiers"${l.tiers.length > 1 ? "" : " hidden"}><legend>Choose a ticket</legend>${l.tiers.map((t,i) => `<label class="tier" for="tier-${l.id}-${i}"><span><input type="radio" name="tier-${l.id}" id="tier-${l.id}-${i}" value="${i}"> <b>${esc(t.name)}</b></span><b class="num">${price(t.price)}</b></label>`).join("")}</fieldset>
         <div class="payslot"></div>
+        ${promoHTML(l)}
         <a class="more" href="#${l.id}">More about this lecture →</a>
       </div>
     </div>
@@ -618,8 +644,9 @@ const ICON = {
 };
 
 const FAQ = [
-  ["Do I need to know anything about the topic?", "Nope. Bring curiosity and questions."],
   ["What happens at a Curious Pickle lecture?", "You walk in, grab a drink and settle into a seat. An expert takes you through the topic, then the floor opens for your questions, however big or odd. After that it's a social mixer, and most people end up staying to keep the conversation going."],
+  ["Who gives the lectures?", "Respected professors and experts who have spent years researching and working in their field. They know their subject inside out, and they love sharing it with a curious room."],
+  ["Do I need to know anything about the topic?", "Nope. Bring curiosity and questions."],
   ["What if I don't drink alcohol?", "Totally fine. Your included drink can be a mocktail, a soft drink or a coffee. It's the ideas and the company we're here for."],
   ["Should I come alone or with friends?", "Either works. Plenty of people come solo, plenty bring friends, and the room is easy to talk to."],
   ["Can I give a lecture, or host one at my venue?", "Yes, please. Send a WhatsApp message to +971 58 552 1801 with what you have in mind."]
@@ -729,7 +756,11 @@ function wirePayments(){
   document.querySelectorAll("[data-lecture]").forEach(card => {
     const l = LECTURES.find(x => x.id === card.dataset.lecture);
     const slot = card.querySelector(".payslot");
+    const msg = card.querySelector(".promo-msg");
     const draw = () => {
+      const code = applied[l.id];
+      if (msg) msg.textContent = code ? `Code ${code.code.toUpperCase()} applied. Your ticket is ${price(code.price)}.` : "";
+      if (code) { slot.innerHTML = ext(code.ziinaLink, `Book your seat <span aria-hidden="true">→</span>`, "btn btn-lime btn-wide"); return; }
       const sel = card.querySelector("input:checked");
       const t = sel ? l.tiers[+sel.value] : null;
       if (!t) slot.innerHTML = `<span class="btn btn-lime btn-wide" aria-disabled="true">Choose a ticket</span>`;
@@ -738,7 +769,16 @@ function wirePayments(){
     };
     const first = card.querySelector("input:not(:disabled)");
     if (first) first.checked = true;
-    card.addEventListener("change", draw);
+    card.addEventListener("change", e => { if (e.target.name !== "code") draw(); });
+    const form = card.querySelector(".promo-form");
+    if (form) form.addEventListener("submit", e => {
+      e.preventDefault();
+      const val = form.elements.code.value;
+      const m = findCode(l, val);
+      if (m) applied[l.id] = m; else delete applied[l.id];
+      draw();
+      if (!m && msg) msg.textContent = val.trim() ? "That code doesn't work. Check the spelling and try again." : "";
+    });
     draw();
   });
 }
@@ -755,8 +795,10 @@ const lectureData = l => ({ content_name: fullTitle(l), content_ids: [l.id], con
 document.addEventListener("click", e => {
   const a = e.target.closest('a[href*="pay.ziina.com"]');
   if (!a) return;
-  const l = LECTURES.find(x => x.tiers.some(t => t.ziinaLink === a.getAttribute("href")));
-  track("InitiateCheckout", l ? lectureData(l) : { currency: "AED" });
+  const href = a.getAttribute("href");
+  const l = LECTURES.find(x => x.tiers.some(t => t.ziinaLink === href) || (x.codes || []).some(c => c.ziinaLink === href));
+  const c = l && (l.codes || []).find(c => c.ziinaLink === href);
+  track("InitiateCheckout", l ? { ...lectureData(l), ...(c ? { value: c.price } : {}) } : { currency: "AED" });
 });
 
 function route(){
