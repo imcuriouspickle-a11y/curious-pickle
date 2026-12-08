@@ -391,7 +391,8 @@ const CONFIG = {
   instagram: "curious.pickle",   // Instagram handle without the @
   whatsappUrl: "https://chat.whatsapp.com/I6pLPF7xkkQ5dYnZXug8lq",   // the group
   whatsappDM: "971585521801",     // number for 1-on-1 messages, digits only
-  preview: false          // true shows a "preview" strip at the top
+  preview: false,         // true shows a "preview" strip at the top
+  metaPixelId: ""         // Meta (Facebook/Instagram) Pixel ID from Events Manager; leave "" to switch tracking off
 };
 
 /* Photos and videos for the gallery: put the files in img/ and list them here.
@@ -740,8 +741,26 @@ function wirePayments(){
   });
 }
 
+/* Meta Pixel: PageView on every view, ViewContent on a lecture page,
+   InitiateCheckout when someone taps through to Ziina to pay. */
+function initPixel(){
+  if (!CONFIG.metaPixelId || window.fbq) return;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', CONFIG.metaPixelId);
+}
+const track = (ev, data) => { try { if (window.fbq) fbq('track', ev, data); } catch (e) {} };
+const lectureData = l => ({ content_name: fullTitle(l), content_ids: [l.id], content_type: "product", value: l.tiers[0] ? l.tiers[0].price : 0, currency: "AED" });
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href*="pay.ziina.com"]');
+  if (!a) return;
+  const l = LECTURES.find(x => x.tiers.some(t => t.ziinaLink === a.getAttribute("href")));
+  track("InitiateCheckout", l ? lectureData(l) : { currency: "AED" });
+});
+
 function route(){
   const l = LECTURES.find(x => x.id === location.hash.slice(1));
+  track("PageView");
+  if (l && !isPast(l)) track("ViewContent", lectureData(l));
   $("#app").innerHTML = l ? lecturePage(l) : home();
   document.title = l ? `${fullTitle(l)} · Curious Pickle` : "Curious Pickle Lectures";
   wirePayments();
@@ -755,6 +774,7 @@ document.addEventListener("click", e => {
   const go = () => { const el = document.getElementById(a.dataset.jump); if (el) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
   if (location.hash && location.hash !== "#home"){ location.hash = "home"; setTimeout(go, 40); } else go();
 });
+initPixel();
 window.addEventListener("hashchange", route);
 route();
 </script>
