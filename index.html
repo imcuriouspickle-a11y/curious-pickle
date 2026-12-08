@@ -372,6 +372,8 @@ footer .r a{color:#D9E66A}
 .going .dots i:first-child{margin-left:0;background:#D9E66A}
 .going .dots i:nth-child(2){background:#012E14}
 @media (max-width:880px){.ev{grid-template-areas:"poster head" "facts facts" "agenda agenda" "buy buy"}}
+.paynote{margin:8px 0 0;font-size:.82rem;opacity:.75;text-align:center}
+.book .paynote{display:none}
 </style>
 </head>
 <body>
@@ -427,7 +429,7 @@ const LECTURES = [
     ],
     bio: "Surender Ponnalagar is an astrophysicist and Lead of Astrophysics & AI at Al Sadeem Astronomy in Abu Dhabi, where he uses artificial intelligence to track satellites and space debris. He's also co-founder of CSTERC, which builds telescopes and runs science programmes whose students have been recognised by NASA for helping identify near-Earth asteroids.",
     tiers: [
-      { name: "General admission", price: 110, ziinaLink: "" }
+      { name: "General admission", price: 110, ziinaLink: "https://pay.ziina.com/CuriousPickle/tb5cqKkD7" }
     ]
   },
   {
@@ -700,7 +702,8 @@ function home(){
     <div><div class="caps lime">Our next lecture</div><h2>${titleHTML(next)}</h2><p>${dp(next.date).day} ${dp(next.date).d} ${dp(next.date).mon}, ${timeRange(next)} · ${esc(next.venue)}, ${esc(next.area)}${next.tiers[0] ? ` · ${price(next.tiers[0].price)}` : ""}</p></div>
     <a class="btn btn-lime" href="#home" data-jump="booking">Book your seat</a>
   </div></section>` : "";
-  const stickyBook = next ? `<a class="stickybook" href="#home" data-jump="booking"><span><b>${esc(fullTitle(next))}</b> ${dp(next.date).day} ${dp(next.date).d} ${dp(next.date).mon}</span><span class="go">Book</span></a>` : "";
+  const nextLink = next && next.tiers[0] && next.tiers[0].ziinaLink;
+  const stickyBook = next ? `<a class="stickybook" ${nextLink ? `href="${esc(nextLink)}" target="_blank" rel="noopener"` : `href="#home" data-jump="booking"`}><span><b>${esc(fullTitle(next))}</b> ${dp(next.date).day} ${dp(next.date).d} ${dp(next.date).mon}</span><span class="go">Book</span></a>` : "";
 
   return shell(opening + why + top + more + gallery + pastSec + faq + communityBand()) + stickyBook;
 }
@@ -743,7 +746,7 @@ function wirePayments(){
       const t = sel ? l.tiers[+sel.value] : null;
       if (!t) slot.innerHTML = `<span class="btn btn-lime btn-wide" aria-disabled="true">Choose a ticket</span>`;
       else if (!t.ziinaLink) slot.innerHTML = `<span class="btn btn-lime btn-wide" aria-disabled="true">Tickets opening soon</span>`;
-      else slot.innerHTML = ext(t.ziinaLink, `Pay ${price(t.price)} with Ziina`, "btn btn-lime btn-wide");
+      else slot.innerHTML = ext(t.ziinaLink, `Book your seat · ${price(t.price)} <span aria-hidden="true">→</span>`, "btn btn-lime btn-wide") + `<p class="paynote">Includes ${esc(l.includes || "1 drink")} · Card, Apple Pay or Google Pay</p>`;
     };
     const first = card.querySelector("input:not(:disabled)");
     if (first) first.checked = true;
