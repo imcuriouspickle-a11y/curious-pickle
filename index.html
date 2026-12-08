@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curious Pickle Lectures</title>
+<style>
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-full-normal.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-full-italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Inter";src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+/* Layout idea: B2 "Poster Wall". Forest-green stage, heavy serif, lime for the word that matters. */
+:root{
+  --forest:#012E14;
+  --forest-2:#0A3E23;
+  --cream:#F6F0DC;
+  --lime:#D9E66A;
+  --line:rgba(246,240,220,.14);
+  --display:"Fraunces", "Didot", Georgia, serif;
+  --caps:"Inter", "Helvetica Neue", Arial, sans-serif;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--forest);color:var(--cream);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+img{max-width:100%;display:block}
+p{margin:0}
+h1,h2,h3{font-family:var(--display);font-weight:650;margin:0;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+em{font-style:normal;color:var(--lime)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+.caps{font-family:var(--caps);font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+.lime{color:var(--lime)}
+.num{font-variant-numeric:tabular-nums lining-nums}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:6px}
+
+.preview{background:var(--cream);color:var(--forest);font:700 .8rem var(--caps);text-align:center;padding:8px 16px}
+.wabar{display:block;background:var(--lime);color:var(--forest);text-align:center;padding:11px 20px;font:600 .95rem var(--body);text-decoration:none}
+.wabar b{font-weight:700}
+.wabar i{font-style:normal}
+@media (max-width:600px){.wabar{font-size:.88rem;line-height:1.4}}
+.wabar span{font:700 .8rem var(--caps);letter-spacing:.06em;text-transform:uppercase;margin-left:10px;white-space:nowrap}
+.wabar:hover span{text-decoration:underline}
+
+/* Header */
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:20px;padding-bottom:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand img{width:52px;height:52px;border-radius:50%}
+.brand span{font-family:var(--display);font-weight:650;font-size:1.3rem}
+nav.links{display:flex;gap:26px;flex-wrap:wrap;align-items:center}
+nav.links a{text-decoration:none;font:700 .8rem var(--caps);letter-spacing:.06em;text-transform:uppercase}
+nav.links a:hover{color:var(--lime)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;border:0;font:700 .8rem var(--caps);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-lime{background:var(--lime);color:var(--forest)}
+.btn-line{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 1.5px var(--cream)}
+.btn-pill{min-height:44px;padding:0 18px;box-shadow:inset 0 0 0 1.5px var(--lime);color:var(--lime)}
+.btn-wide{width:100%}
+.btn[aria-disabled="true"]{background:rgba(246,240,220,.12);color:rgba(246,240,220,.6);box-shadow:none;cursor:not-allowed;transform:none}
+.btn svg{width:18px;height:18px;flex:none}
+
+/* Hero */
+.hero{display:flex;flex-wrap:wrap;gap:56px;align-items:center;padding-top:48px;padding-bottom:96px}
+.hero .copy{flex:1 1 520px;min-width:0}
+.hero h1{font-size:clamp(3rem,6vw,5.2rem);line-height:.95;letter-spacing:-.02em}
+.hero .sub{font-family:var(--display);font-weight:700;font-size:clamp(1.3rem,2.2vw,1.65rem);line-height:1.22;margin-top:28px;max-width:30ch}
+/* Opening: what Curious Pickle is, in one line, Lectures on Tap style */
+.opening{min-height:calc(100vh - 190px);display:flex;align-items:center;padding:72px 0 88px;border-bottom:1px solid var(--line);overflow:hidden;text-align:center}
+.opening .wrap{width:100%;display:flex;flex-direction:column;align-items:center}
+.opening h1{font-size:clamp(2.3rem,6.8vw,6.4rem);line-height:1;letter-spacing:-.015em;font-variation-settings:"opsz" 48}
+.opening .l3{position:relative;white-space:nowrap}
+/* the glass stands at the end of the last line, beside Dubai */
+.sticker{position:absolute;left:calc(100% + .12em);bottom:-.06em;width:1.05em;transform:rotate(8deg);transform-origin:bottom center;pointer-events:none}
+.opening .sub{font-family:var(--display);font-weight:500;font-size:clamp(1.15rem,2.1vw,1.7rem);line-height:1.3;margin-top:28px;max-width:32ch;opacity:.92}
+.opening .btn{margin-top:36px;min-height:58px;padding:0 34px;font-size:.9rem}
+@media (max-width:600px){.opening{min-height:0;padding:64px 0 56px}}
+/* Next lecture: read like a listing. Title, who, when, where, price, book. Poster alongside. */
+.top-next{padding:64px 0}
+.ev{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"poster head" "poster facts" "poster buy";column-gap:56px;row-gap:0;align-content:center;align-items:start}
+.ev-poster{grid-area:poster}
+.ev-poster img{width:100%;height:auto;border-radius:16px;box-shadow:0 26px 60px -28px rgba(0,0,0,.7)}
+.ev-head{grid-area:head;align-self:end}
+.ev-head h2{font-size:clamp(2.4rem,4.6vw,4rem);line-height:.98;margin-top:12px}
+.ev-head .subtitle{font-family:var(--display);font-weight:500;font-size:clamp(1.15rem,1.8vw,1.45rem);margin-top:8px}
+.ev-head .with{margin-top:12px;opacity:.85}
+.ev-facts{grid-area:facts;list-style:none;margin:24px 0 0;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;gap:10px}
+.ev-facts li{display:flex;gap:12px;align-items:center;font-weight:600}
+.ev-facts svg{width:20px;height:20px;flex:none;color:var(--lime)}
+.ev-facts a{color:inherit}
+.ev-buy{grid-area:buy;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:22px}
+.ev-buy .payslot{flex:0 1 320px}
+.ev-buy .more{color:var(--lime);font:700 .8rem var(--caps);letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+@media (max-width:880px){
+  .top-next{padding:44px 0}
+  .ev{grid-template-columns:112px minmax(0,1fr);grid-template-areas:"poster head" "facts facts" "buy buy";column-gap:18px}
+  .ev-poster img{border-radius:10px}
+  .ev-head{align-self:center}
+  .ev-head h2{font-size:1.9rem;margin-top:6px}
+  .ev-head .subtitle{font-size:1rem}
+  .ev-head .with{font-size:.9rem;margin-top:8px}
+  .ev-buy .payslot{flex:1 1 100%}
+}
+/* Shared section heads */
+.sec{padding:96px 0;border-top:1px solid var(--line)}
+.sec-head{max-width:720px;margin-bottom:44px}
+.sec-head h2{font-size:clamp(2.4rem,4.6vw,3.6rem);line-height:.98;margin-top:14px}
+.sec-head p{margin-top:14px;font-size:1.08rem;opacity:.82}
+
+/* The talk and the speaker, side by side */
+.pair{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
+.pair>div{background:var(--forest-2);border:1px solid var(--line);border-radius:22px;padding:36px}
+.pair h3{font-size:1.9rem;margin-top:12px}
+.pair p{opacity:.86}
+.pair p+p{margin-top:12px}
+.pair .role{font-weight:700;opacity:1;margin:8px 0 16px;color:var(--lime)}
+
+/* Why */
+.reasons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.reason{background:var(--forest-2);border:1px solid var(--line);border-radius:22px;padding:28px 26px}
+.reason .ico{width:52px;height:52px;border-radius:50%;background:var(--lime);color:var(--forest);display:grid;place-items:center}
+.reason .ico svg{width:26px;height:26px}
+.reason h3{font-size:1.55rem;line-height:1.1;margin-top:18px}
+.reason p{margin-top:12px;opacity:.84}
+
+/* How an evening runs */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.step{padding:26px 24px 0 0}
+.step .n{font-family:var(--display);font-weight:650;font-size:3rem;line-height:1;color:var(--lime)}
+.step h3{font-size:1.4rem;margin-top:12px}
+.step p{margin-top:8px;opacity:.8;font-size:.98rem}
+
+/* Gallery */
+.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:220px;gap:12px}
+.gallery figure{margin:0;border-radius:16px;overflow:hidden;background:var(--forest-2)}
+.gallery figure.big{grid-column:span 2;grid-row:span 2}
+.gallery img,.gallery video{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Get involved */
+.involve{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.involve>div{border:1.5px solid var(--line);border-radius:22px;padding:34px}
+.involve h3{font-size:1.75rem}
+.involve p{margin-top:10px;opacity:.84}
+.involve a{display:inline-block;margin-top:18px;color:var(--lime);font:700 .8rem var(--caps);letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+
+/* FAQ: plain questions and answers between rules */
+.faq{max-width:820px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;align-items:center;padding:22px 0;font-family:var(--display);font-weight:650;font-size:1.3rem;line-height:1.2}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--body);font-weight:400;font-size:1.8rem;color:var(--lime);flex:none}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding:0 0 22px;max-width:64ch;opacity:.86}
+.faq details a{color:var(--lime)}
+
+@media (max-width:880px){
+  .pair,.reasons,.involve{grid-template-columns:1fr}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gallery{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:170px}
+  .sec{padding:72px 0}
+}
+
+/* Hero */
+.hero{display:flex;flex-wrap:wrap;gap:56px;align-items:center;padding-top:48px;padding-bottom:96px}
+.hero .copy{flex:1 1 520px;min-width:0}
+.hero h1{font-size:clamp(3rem,6vw,5.2rem);line-height:.95;letter-spacing:-.02em}
+.hero .sub{font-family:var(--display);font-weight:700;font-size:clamp(1.3rem,2.2vw,1.65rem);line-height:1.22;margin-top:28px;max-width:30ch}
+/* Next lecture: poster beside the essentials, then the talk and its speaker side by side */
+.nl-top{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:56px;align-items:center}
+.nl-poster img{width:100%;height:auto;border-radius:18px;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+.nl-main h2{font-size:clamp(2.8rem,5.4vw,4.6rem);line-height:.92;margin-top:16px}
+.nl-main .subtitle{font-family:var(--display);font-weight:500;font-size:clamp(1.3rem,2.2vw,1.7rem);margin-top:12px}
+.nl-main .lede{margin-top:18px;font-size:1.08rem;opacity:.86;max-width:50ch}
+.nl-facts{display:grid;grid-template-columns:repeat(3,minmax(0,auto));justify-content:start;gap:18px 28px;margin-top:28px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.nl-facts .k{font:700 .8rem var(--caps);letter-spacing:.06em;text-transform:uppercase;color:var(--lime)}
+.nl-facts .v{font-weight:700;margin-top:4px;font-size:1.05rem}
+.nl-facts a{color:inherit}
+.nl-buy{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:26px}
+.nl-buy .tiers{flex:1 1 240px}
+.nl-buy .payslot{flex:0 1 340px}
+.nl-buy .meta{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;font-size:.82rem;opacity:.8}
+.nl-buy .meta a{color:var(--lime);font:700 .8rem var(--caps);letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.nl-pair{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;margin-top:56px}
+.nl-pair>div{background:var(--forest-2);border:1px solid var(--line);border-radius:22px;padding:36px}
+.nl-pair h3{font-size:1.9rem;margin-top:12px}
+.nl-pair p{opacity:.86}
+.nl-pair p+p{margin-top:12px}
+.nl-pair .role{font-weight:700;opacity:1;margin:8px 0 16px;color:var(--lime)}
+@media (max-width:880px){.nl-top{grid-template-columns:1fr;gap:32px}.nl-poster{max-width:380px;margin:0 auto}.nl-pair{grid-template-columns:1fr}.nl-pair>div{padding:26px}}
+@media (max-width:560px){.nl-facts{grid-template-columns:1fr}}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:36px}
+.hero .poster{flex:0 1 420px;min-width:0;position:relative;display:block;text-decoration:none}
+.hero .poster img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:18px;box-shadow:0 30px 80px -30px rgba(0,0,0,.75);transform:rotate(2.5deg)}
+.tag{position:absolute;left:-22px;bottom:40px;transform:rotate(-6deg);background:var(--lime);color:var(--forest);border-radius:999px;padding:10px 16px;font:700 .8rem var(--caps);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 10px 24px -10px rgba(0,0,0,.6)}
+
+/* Booking card */
+.book{background:var(--forest-2);border:1px solid var(--line);border-radius:24px;padding:36px;display:flex;flex-wrap:wrap;gap:40px;align-items:center}
+.book .info{flex:1 1 460px;min-width:0}
+.book h2{font-size:clamp(2.1rem,3.6vw,2.75rem);margin-top:14px}
+.book .desc{margin-top:12px;opacity:.85;max-width:52ch}
+.facts{display:flex;gap:36px;flex-wrap:wrap;margin-top:22px}
+.facts .k{font:700 .8rem var(--caps);letter-spacing:.06em;text-transform:uppercase;color:var(--lime)}
+.facts .v{font-weight:700;margin-top:4px}
+.book .buy{flex:1 1 340px;min-width:0;max-width:420px}
+.tiers{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;border:0}
+.tiers legend{position:absolute;left:-9999px}
+.tiers[hidden]{display:none}
+.tier{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1.5px solid rgba(246,240,220,.2);border-radius:12px;padding:14px 16px;cursor:pointer}
+.tier:has(input:checked){border-color:var(--lime)}
+.tier.dis{opacity:.5;cursor:not-allowed}
+.tier span{display:flex;gap:10px;align-items:center}
+.tier input{accent-color:var(--lime);margin:0}
+.tier small{display:block;font-weight:400;opacity:.7;font-size:.82rem}
+.buy .note{margin-top:10px;font-size:.82rem;opacity:.7;text-align:center}
+.buy .cal{display:block;text-align:center;margin-top:10px;font:700 .8rem var(--caps);letter-spacing:.06em;text-transform:uppercase;color:var(--lime)}
+
+/* Why */
+.why{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:110px 0;margin-top:96px}
+.why .head{max-width:920px;margin:0 auto;padding:0 32px;text-align:center}
+.why h2{font-size:clamp(3.2rem,7vw,6rem);line-height:.92;letter-spacing:-.02em;margin-top:20px}
+.why .lead{font-family:var(--display);font-weight:700;font-size:clamp(1.3rem,2.2vw,1.65rem);line-height:1.25;margin:30px auto 0;max-width:30ch}
+.why .body{margin:18px auto 0;font-size:1.1rem;opacity:.82;max-width:56ch}
+.pillars{max-width:820px;margin:72px auto 0;padding:0 32px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;text-align:center}
+.pillars h3{font-size:1.85rem;line-height:1.1}
+.pillars p{margin-top:10px;opacity:.78}
+
+/* Past */
+.past{display:flex;flex-wrap:wrap;gap:48px;align-items:center;padding-top:96px;padding-bottom:96px}
+.past .intro{flex:1 1 340px;min-width:0}
+.past h2{font-size:clamp(2.6rem,4.6vw,3.5rem)}
+.past .intro p{margin-top:14px;opacity:.8;max-width:36ch}
+.rows{flex:2 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:22px;align-items:center;background:var(--forest-2);border:1px solid var(--line);border-radius:18px;padding:16px;text-decoration:none;transition:border-color .15s}
+.row:hover{border-color:var(--lime)}
+.row img{width:104px;height:130px;object-fit:cover;border-radius:10px;flex:none}
+.row .t{flex:1;min-width:0}
+.row h3{font-size:1.85rem;line-height:1.05;margin-top:8px}
+.row .who{margin-top:4px;opacity:.8}
+.chip{flex:none;font:700 .8rem var(--caps);letter-spacing:.06em;text-transform:uppercase;box-shadow:inset 0 0 0 1.5px rgba(246,240,220,.5);padding:7px 12px;border-radius:999px;white-space:nowrap}
+.chip.on{background:var(--lime);color:var(--forest);box-shadow:none}
+
+/* Community */
+.community{padding-bottom:90px}
+.band{display:flex;flex-wrap:wrap;gap:32px;align-items:center;justify-content:space-between;background:var(--lime);color:var(--forest);border-radius:28px;padding:44px}
+.band .t{flex:1 1 420px;min-width:0}
+.band h2{font-size:clamp(2.2rem,3.8vw,2.9rem)}
+.band p{margin-top:10px}
+.band .acts{display:flex;gap:12px;flex-wrap:wrap}
+.band .btn-dark{background:var(--forest);color:var(--lime)}
+.band .btn-out{background:transparent;color:var(--forest);box-shadow:inset 0 0 0 2px var(--forest)}
+.band .btn[aria-disabled="true"]{background:rgba(1,46,20,.12);color:rgba(1,46,20,.55)}
+
+footer{border-top:1px solid var(--line);padding:30px 0;font-size:.9rem}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+footer .l{display:flex;align-items:center;gap:12px}
+footer .l img{width:40px;height:40px;border-radius:50%}
+footer .l span{font-family:var(--display);font-weight:650;font-size:1.15rem}
+footer .r{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+footer .r a{text-decoration:none;color:var(--lime)}
+
+/* Lecture page */
+.back{display:inline-block;margin:8px 0 26px;text-decoration:none;font:700 .8rem var(--caps);letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.back:hover{opacity:1;color:var(--lime)}
+.lp{display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start;padding-bottom:96px}
+.lp .main{flex:1 1 560px;min-width:0}
+.lp h1{font-size:clamp(2.6rem,5.6vw,4.4rem);margin-top:16px}
+.lp .who{margin-top:16px;font-size:1.1rem}
+.lp .who b{font-family:var(--display);font-weight:650;font-size:1.25rem}
+.lp .side{flex:0 1 400px;min-width:0}
+.lp .side img{width:100%;height:auto;border-radius:18px;box-shadow:0 30px 80px -30px rgba(0,0,0,.75)}
+.block{margin-top:40px}
+.block h2{font-size:1.9rem;margin-bottom:12px}
+.block p{max-width:62ch;opacity:.88}
+.block p+p{margin-top:12px}
+.run{border-top:1px solid var(--line);max-width:560px}
+.run div{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.run .k{font:700 .8rem var(--caps);letter-spacing:.06em;text-transform:uppercase;color:var(--lime);padding-top:4px}
+.lp .book{margin-top:36px;padding:28px}
+.lp .book .buy{max-width:none}
+
+@media (max-width:880px){
+  .hero .poster{flex-basis:100%;max-width:380px;margin:0 auto}
+  .pillars{grid-template-columns:1fr;gap:28px}
+  .why{padding:80px 0}
+}
+@media (max-width:560px){
+  .wrap{padding:0 20px}
+  nav.links{gap:16px}
+  nav.links{display:none}
+  .tag{left:-6px}
+  .book,.band{padding:24px}
+  .row{gap:14px;padding:12px;flex-wrap:wrap}
+  .row img{width:76px;height:95px}
+  .row h3{font-size:1.4rem}
+}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:hover{transform:none}}
+
+/* ===== White version: white ground, forest green for weight, pickle green for accents ===== */
+:root{--line:rgba(1,46,20,.12);color-scheme:light}
+body{background:#FFFFFF;color:#012E14}
+em,.lime{color:#3E6B2C}
+:focus-visible{outline-color:#3E6B2C}
+.wabar{background:#012E14;color:#F6F0DC}
+.wabar span{color:#D9E66A}
+nav.links a:hover,.back:hover{color:#3E6B2C}
+.btn-lime{background:#012E14;color:#FFFFFF}
+.btn[aria-disabled="true"]{background:rgba(1,46,20,.07);color:rgba(1,46,20,.5)}
+.opening{background:#FFFFFF}
+.opening .links a{box-shadow:inset 0 0 0 1.5px rgba(1,46,20,.22)}
+.opening .links a:hover{box-shadow:inset 0 0 0 1.5px #3E6B2C;color:#3E6B2C}
+.opening .links a.main{background:#012E14;color:#FFFFFF}
+.nl-facts .k,.nl-buy .meta a,.pair .role,.step .n,.involve a,.faq summary::after,.faq details a,.facts .k,.buy .cal,.run .k,footer .r a{color:#3E6B2C}
+.nl-buy .more{color:#012E14!important}
+.nl-poster img,.lp .side img{box-shadow:0 30px 70px -34px rgba(1,46,20,.55)}
+.pair>div,.reason,.row,.book,.gallery figure{background:#F3F7EE;border-color:rgba(1,46,20,.08)}
+.reason .ico{background:#012E14;color:#D9E66A}
+.involve>div{border-color:rgba(1,46,20,.16)}
+.tier{border-color:rgba(1,46,20,.2)}
+.tier:has(input:checked),.row:hover{border-color:#3E6B2C}
+.tier input{accent-color:#3E6B2C}
+.chip{box-shadow:inset 0 0 0 1.5px rgba(1,46,20,.4)}
+.chip.on{background:#012E14;color:#FFFFFF}
+.band{background:#012E14;color:#F6F0DC}
+.band em{color:#D9E66A}
+.band .btn-dark{background:#D9E66A;color:#012E14}
+.band .btn-out{color:#F6F0DC;box-shadow:inset 0 0 0 2px #F6F0DC}
+footer{background:#012E14;color:#F6F0DC;border-top:0}
+footer .r a{color:#D9E66A}
+
+/* Booking again after the FAQ, and a booking bar on phones */
+.book-again .wrap{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:center;justify-content:space-between}
+.book-again h2{font-size:clamp(2.2rem,4vw,3.2rem);margin-top:10px}
+.book-again p{margin-top:10px;font-weight:600}
+.stickybook{display:none}
+@media (max-width:880px){
+  .stickybook{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 18px;border-radius:999px;background:var(--lime);color:var(--forest);text-decoration:none;box-shadow:0 14px 34px -12px rgba(0,0,0,.6);font-size:.92rem}
+  .stickybook b{font-family:var(--display);font-weight:650;margin-right:6px}
+  .stickybook .go{flex:none;background:var(--forest);color:var(--lime);border-radius:999px;padding:10px 18px;font:700 .8rem var(--caps);letter-spacing:.06em;text-transform:uppercase}
+  footer{padding-bottom:96px}
+}
+@media (max-width:880px){.stickybook{background:#012E14;color:#F6F0DC}.stickybook .go{background:#D9E66A;color:#012E14}}
+.why-para{font-family:var(--display);font-weight:450;font-size:clamp(1.45rem,2.7vw,2.25rem);line-height:1.4;max-width:40ch}
+
+/* Past lectures: topic-first cards */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.tile{display:flex;flex-direction:column;min-height:230px;padding:26px;border-radius:20px;text-decoration:none;border:1px solid var(--line);transition:transform .2s}
+.tile:hover{transform:translateY(-3px)}
+.tile .when{font:700 .75rem var(--caps);letter-spacing:.06em;text-transform:uppercase}
+.tile h3{font-size:1.9rem;line-height:1.05;margin-top:22px}
+.tile .sub{margin-top:8px;font-size:.98rem;opacity:.85}
+.tile .who{margin-top:auto;padding-top:18px;font-size:.9rem;opacity:.75}
+.tile.t0{background:#012E14;color:#F6F0DC;border-color:transparent}
+.tile.t0 .when{color:#D9E66A}
+.tile.t1{background:#F3F7EE;color:#012E14}
+.tile.t1 .when{color:#3E6B2C}
+.pcard .meta{color:#3E6B2C}
+.pcard img{box-shadow:0 16px 36px -22px rgba(1,46,20,.4)}
+.ev-facts svg,.ev-buy .more{color:#3E6B2C}
+.ev-poster img{box-shadow:0 26px 60px -30px rgba(1,46,20,.5)}
+.sticker{filter:drop-shadow(0 0 1.2px rgba(1,46,20,.55)) drop-shadow(0 14px 18px rgba(1,46,20,.18))}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* =========================================================
+   SETTINGS: everything you need to edit lives here.
+   ========================================================= */
+const CONFIG = {
+  instagram: "curious.pickle",   // Instagram handle without the @
+  whatsappUrl: "https://chat.whatsapp.com/I6pLPF7xkkQ5dYnZXug8lq",   // the group
+  whatsappDM: "971585521801",     // number for 1-on-1 messages, digits only
+  preview: false          // true shows a "preview" strip at the top
+};
+
+/* Photos and videos for the gallery: put the files in img/ and list them here.
+   { src: "img/photo.jpg", alt: "what's in it" }  or  { src: "img/clip.mp4", alt: "...", video: true }
+   The gallery stays hidden until this list has something in it. */
+const GALLERY = [];
+
+/* Add a new lecture by copying a block below.
+   - poster: an image in the img/ folder
+   - ziinaLink: paste the Ziina payment link for that ticket (Ziina app → Payment links → New link).
+     Leave it "" and the button shows "Tickets opening soon".
+   - Lectures whose date has passed move to "Already served" automatically. */
+const LECTURES = [
+  {
+    id: "aliens", number: 3,
+    title: "Are There", titleAccent: "Aliens?",
+    subtitle: "The Science of Life Beyond Earth",
+    speaker: "Surender Ponnalagar", role: "Astrophysicist",
+    org: "Lead of Astrophysics & AI at Al Sadeem Astronomy, Abu Dhabi",
+    poster: "img/aliens.jpg",
+    date: "2026-12-13", start: "16:00", end: "18:00",
+    venue: "The Stables", area: "Trade Centre", mapUrl: "",
+    seatsLeft: null, capacity: null,
+    includes: "1 drink",
+    blurb: "It's the question that has fuelled myths, movies and late-night UFO sightings. Now space telescopes are searching distant worlds for clues.",
+    details: [
+      "It's the question that has fuelled myths, movies and late-night UFO sightings. Now space telescopes are searching distant worlds for clues.",
+      "Join astrophysicist Surender Ponnalagar as he explains how astronomers have found thousands of exoplanets, and how scientists study their atmospheres for biosignatures that could point to life.",
+      "You'll hear what the latest observations reveal, what's really behind decades of UFO sightings, and how you can join the search yourself through citizen science.",
+      "By the end, you'll walk away with a deeper understanding of astrobiology, exoplanets and the evidence behind one of humanity's biggest questions."
+    ],
+    bio: "Surender Ponnalagar is an astrophysicist and Lead of Astrophysics & AI at Al Sadeem Astronomy in Abu Dhabi, where he uses artificial intelligence to track satellites and space debris. He's also co-founder of CSTERC, which builds telescopes and runs science programmes whose students have been recognised by NASA for helping identify near-Earth asteroids.",
+    tiers: [
+      { name: "General admission", price: 110, ziinaLink: "" }
+    ]
+  },
+  {
+    id: "architecture", number: 2,
+    title: "The Curious History of", titleAccent: "Architecture",
+    speaker: "Allan Louie Lompot", role: "Professor of Architecture",
+    org: "Heriot-Watt University",
+    poster: "img/architecture.jpg",
+    date: "2026-11-21", start: "16:00", end: "18:00",
+    venue: "Double Decker Pub", area: "DIFC", mapUrl: "https://maps.app.goo.gl/13Jr8mXrxh7xvous8",
+    seatsLeft: null, capacity: null,          // e.g. 12 and 40; leave null to hide
+    includes: "1 drink",                      // what the ticket includes; leave "" to hide
+    blurb: "Architecture, art and politics have collided again and again, from classical Rome to Nazi Germany to modern-day America. This lecture tells that story across the centuries, with plenty of surprises along the way.",
+    bio: "",
+    tiers: [
+      { name: "Early bird", price: 95, ziinaLink: "https://pay.ziina.com/CuriousPickle/3jV0fElEh" },
+      { name: "General admission", price: 105, ziinaLink: "https://pay.ziina.com/CuriousPickle/oM4UQSkZ5" }
+    ]
+  },
+  {
+    id: "dark-triad", number: 1,
+    title: "The Dark Triad", titleAccent: "",
+    subtitle: "Narcissism, Machiavellianism and Psychopathy",
+    speaker: "Dr. Mohita Shrivastava", role: "Neuroscientist",
+    poster: "img/dark-triad.jpg",
+    date: "2026-10-22", start: "19:00", end: "21:00",
+    venue: "Tania's Tea House", area: "Dubai", mapUrl: "",
+    blurb: "Narcissism, Machiavellianism and Psychopathy: the neuroscience behind three of psychology's most notorious personality traits.",
+    bio: "", tiers: []
+  }
+];
+
+/* ================= No need to edit below ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DAY = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const dp = iso => { const [y,m,d] = iso.split("-").map(Number); return { y, m, d, mon: MON[m-1], day: DAY[new Date(Date.UTC(y,m-1,d)).getUTCDay()] }; };
+const clock = t => { let [h,m] = t.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2,"0")} ${ap}` : `${h} ${ap}`; };
+const timeRange = l => { const a = clock(l.start), b = clock(l.end); return a.slice(-2) === b.slice(-2) ? `${a.slice(0,-3)}–${b}` : `${a}–${b}`; };
+const today = new Date(Date.now() + 4*3600e3).toISOString().slice(0,10);   // Dubai date
+const isPast = l => l.date < today;
+const no = n => "No. " + String(n).padStart(2,"0");
+const price = p => p == null ? "AED —" : "AED " + p.toLocaleString("en-US");
+const fullTitle = l => l.titleAccent ? `${l.title} ${l.titleAccent}` : l.title;
+const titleHTML = l => l.titleAccent ? `${esc(l.title)} <em>${esc(l.titleAccent)}</em>` : esc(l.title);
+const dmUrl = text => CONFIG.whatsappDM ? `https://wa.me/${CONFIG.whatsappDM}?text=${encodeURIComponent(text)}` : "";
+const igUrl = () => CONFIG.instagram ? `https://instagram.com/${encodeURIComponent(CONFIG.instagram)}` : "";
+
+const ICON_WA = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z"/></svg>`;
+const ICON_IG = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>`;
+
+function ext(url, html, cls){
+  return url ? `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${html}</a>`
+             : `<span class="${cls}" aria-disabled="true">${html}</span>`;
+}
+
+function gcal(l){
+  const p = dp(l.date), pad = n => String(n).padStart(2,"0");
+  const mk = t => { const [h,m] = t.split(":").map(Number); return new Date(Date.UTC(p.y, p.m-1, p.d, h-4, m)); };
+  const f = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+  return "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action:"TEMPLATE", text:`Curious Pickle: ${fullTitle(l)}`, dates:`${f(mk(l.start))}/${f(mk(l.end))}`, details:`A talk with ${l.role} ${l.speaker}.`, location:`${l.venue}, ${l.area}, Dubai` });
+}
+
+const shell = inner => `
+  ${CONFIG.preview ? `<div class="preview">Preview: add your prices, Ziina links, Instagram and WhatsApp in the settings, then switch this strip off.</div>` : ""}
+  ${CONFIG.whatsappUrl ? `<a class="wabar" href="${esc(CONFIG.whatsappUrl)}" target="_blank" rel="noopener"><b>Psst. The inner circle lives on WhatsApp.</b><i> Vote on upcoming lectures and hear about them first.</i><span>Get in →</span></a>` : ""}
+  <header class="top"><div class="wrap">
+    <a class="brand" href="#home"><img src="img/logo.png" alt="Curious Pickle logo"><span>Curious Pickle</span></a>
+    <nav class="links" aria-label="Main">
+      <a href="#home" data-jump="why">About</a>
+      ${GALLERY.length ? `<a href="#home" data-jump="gallery">Gallery</a>` : ""}
+      <a href="#home" data-jump="past">Past lectures</a>
+      <a href="#home" data-jump="faq">FAQ</a>
+    </nav>
+  </div></header>
+  <main>${inner}</main>
+  <footer><div class="wrap">
+    <div class="l"><img src="img/logo.png" alt=""><span>Serving curiosity.</span></div>
+    <div class="r">
+      ${CONFIG.instagram ? `<a href="${igUrl()}" target="_blank" rel="noopener">Instagram</a>` : ""}
+      ${CONFIG.whatsappUrl ? `<a href="${esc(CONFIG.whatsappUrl)}" target="_blank" rel="noopener">WhatsApp group</a>` : ""}
+      ${CONFIG.whatsappDM ? `<a href="${dmUrl("Hi Curious Pickle! I'd like to give a lecture about: ")}" target="_blank" rel="noopener">Give a lecture</a>` : ""}
+      ${CONFIG.whatsappDM ? `<a href="${dmUrl("Hi Curious Pickle! I'd like to host a lecture at my venue: ")}" target="_blank" rel="noopener">Host at your venue</a>` : ""}
+    </div>
+  </div></footer>`;
+
+function bookingCard(l, withLink){
+  const seats = l.seatsLeft != null ? `<div><div class="k">Seats</div><div class="v num">${l.seatsLeft}${l.capacity ? ` of ${l.capacity}` : ""} left</div></div>` : "";
+  const tiers = l.tiers.map((t,i) => `
+    <label class="tier${t.soldOut ? " dis" : ""}" for="tier-${l.id}-${i}">
+      <span><input type="radio" name="tier-${l.id}" id="tier-${l.id}-${i}" value="${i}" ${t.soldOut ? "disabled" : ""}> <b>${esc(t.name)}${t.soldOut ? "<small>Sold out</small>" : ""}</b></span>
+      <b class="num">${price(t.price)}</b>
+    </label>`).join("");
+  return `<div class="book" data-lecture="${l.id}">
+    <div class="info">
+      <div class="caps lime">Now booking</div>
+      <h2>Grab a seat</h2>
+      <div class="facts num">
+        ${l.includes ? `<div><div class="k">Ticket includes</div><div class="v">${esc(l.includes)}</div></div>` : ""}
+        ${seats}
+      </div>
+      ${withLink ? `<p style="margin-top:18px"><a href="#${l.id}" class="caps lime" style="text-decoration:none">More about this talk →</a></p>` : ""}
+    </div>
+    <div class="buy">
+      <fieldset class="tiers"${l.tiers.length > 1 ? "" : " hidden"}><legend>Choose a ticket</legend>${tiers}</fieldset>
+      <div class="payslot" style="margin-top:14px"></div>
+      <p class="note">Card, Apple Pay or Google Pay via Ziina. Use the name you'll give at the door.</p>
+      <a class="cal" href="${gcal(l)}" target="_blank" rel="noopener">Add to Google Calendar</a>
+    </div>
+  </div>`;
+}
+
+
+const ICO = {
+  cal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>`,
+  pin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`,
+  tix: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5V6a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 6v2.5a2.5 2.5 0 0 0 0 5V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18v-4.5a2.5 2.5 0 0 0 0-5z"/></svg>`
+};
+
+function nextLecture(l){
+  const p = dp(l.date), t = l.tiers[0];
+  return `<section class="top-next" id="booking"><div class="wrap">
+    <div class="ev" data-lecture="${l.id}">
+      <a class="ev-poster" href="#${l.id}"><img src="${esc(l.poster)}" alt="Poster for ${esc(fullTitle(l))}"></a>
+      <div class="ev-head">
+        <div class="caps lime">Our next lecture</div>
+        <h2>${titleHTML(l)}</h2>
+        ${l.subtitle ? `<p class="subtitle">${esc(l.subtitle)}</p>` : ""}
+        <p class="with">With ${esc(l.speaker)}, ${esc(l.role)}</p>
+      </div>
+      <ul class="ev-facts num">
+        <li>${ICO.cal}${p.day} ${p.d} ${p.mon}, ${timeRange(l)}</li>
+        <li>${ICO.pin}${l.mapUrl ? `<a href="${esc(l.mapUrl)}" target="_blank" rel="noopener">${esc(l.venue)}, ${esc(l.area)}</a>` : `${esc(l.venue)}, ${esc(l.area)}`}</li>
+        ${t ? `<li>${ICO.tix}${price(t.price)}${l.includes ? `, includes ${esc(l.includes)}` : ""}</li>` : ""}
+      </ul>
+      <div class="ev-buy">
+        <fieldset class="tiers"${l.tiers.length > 1 ? "" : " hidden"}><legend>Choose a ticket</legend>${l.tiers.map((t,i) => `<label class="tier" for="tier-${l.id}-${i}"><span><input type="radio" name="tier-${l.id}" id="tier-${l.id}-${i}" value="${i}"> <b>${esc(t.name)}</b></span><b class="num">${price(t.price)}</b></label>`).join("")}</fieldset>
+        <div class="payslot"></div>
+        <a class="more" href="#${l.id}">More about this lecture →</a>
+      </div>
+    </div>
+  </div></section>`;
+}
+
+function lectureDetails(l){
+  const paras = (l.details && l.details.length ? l.details : [l.blurb]).map(x => `<p>${esc(x)}</p>`).join("");
+  return `<section class="sec" id="details"><div class="wrap"><div class="pair">
+    <div><div class="caps lime">The lecture</div><h3>What you'll hear</h3><div style="margin-top:14px">${paras}</div></div>
+    <div><div class="caps lime">The speaker</div><h3>${esc(l.speaker)}</h3><p class="role">${esc(l.role)}${l.org ? `, ${esc(l.org)}` : ""}</p>${l.bio ? `<p>${esc(l.bio)}</p>` : ""}</div>
+  </div></div></section>`;
+}
+
+function pastRow(l){
+  const p = dp(l.date);
+  return `<a class="row" href="#${l.id}">
+    <img src="${esc(l.poster)}" alt="Poster for ${esc(fullTitle(l))}" loading="lazy">
+    <div class="t">
+      <div class="caps lime">${no(l.number)} · ${p.d} ${p.mon} · ${esc(l.venue)}</div>
+      <h3>${esc(fullTitle(l))}</h3>
+      <div class="who">${esc(l.speaker)}, ${esc(l.role)}</div>
+    </div>
+  </a>`;
+}
+
+function upcomingRow(l){
+  const p = dp(l.date);
+  return `<a class="row" href="#${l.id}">
+    <img src="${esc(l.poster)}" alt="Poster for ${esc(fullTitle(l))}" loading="lazy">
+    <div class="t">
+      <div class="caps lime">${no(l.number)} · ${p.day} ${p.d} ${p.mon} · ${esc(l.venue)}</div>
+      <h3>${esc(fullTitle(l))}</h3>
+      <div class="who">${esc(l.role)} ${esc(l.speaker)}</div>
+    </div>
+    <span class="chip on">Book</span>
+  </a>`;
+}
+
+const communityBand = () => `
+  <section id="community" class="community"><div class="wrap">
+    <div class="band">
+      <div class="t">
+        <h2>Join the inner circle.</h2>
+        <p>The WhatsApp group votes on what gets lectured next and hears about new lectures before anyone else.</p>
+      </div>
+      <div class="acts">
+        ${ext(CONFIG.whatsappUrl, ICON_WA + "Join the WhatsApp group", "btn btn-dark")}
+        ${ext(igUrl(), ICON_IG + (CONFIG.instagram ? "@" + esc(CONFIG.instagram) : "Instagram"), "btn btn-out")}
+      </div>
+    </div>
+  </div></section>`;
+
+const ICON = {
+  room: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 22h8M12 15v7M5 3h14l-1.5 8a5.5 5.5 0 0 1-11 0z"/></svg>`,
+  mind: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>`,
+  people: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6a5 5 0 0 1 5.5 5.4"/></svg>`
+};
+
+const FAQ = [
+  ["Do I need to know anything about the topic?", "Nope. Bring curiosity and questions."],
+  ["What does the ticket include?", "Your seat and a drink, which you have during the lecture."],
+  ["How do I hear about new lectures?", "Join the WhatsApp group. New lectures are announced there first, and members vote on upcoming topics and dates."],
+  ["Should I come alone or with friends?", "Either works. Plenty of people come solo, plenty bring friends, and the room is easy to talk to."],
+  ["Can I give a lecture, or host one at my venue?", "Yes, please. Send a WhatsApp message to +971 58 552 1801 with what you have in mind."]
+];
+
+function home(){
+  const sorted = [...LECTURES].sort((a,b) => a.date.localeCompare(b.date));
+  const upcoming = sorted.filter(l => !isPast(l));
+  const past = sorted.filter(isPast).reverse();
+  const next = upcoming[0];
+
+  const top = next ? nextLecture(next)
+    : `<section class="top-next" id="booking"><div class="wrap"><div class="sec-head"><div class="caps lime">Our next lecture</div><h2>The next lecture is <em>brewing.</em></h2><p>The WhatsApp group hears the moment tickets open.</p></div>${ext(CONFIG.whatsappUrl, ICON_WA + "Join the WhatsApp group", "btn btn-lime")}</div></section>`;
+  const more = upcoming.length > 1 ? `<section class="sec"><div class="wrap"><div class="sec-head"><div class="caps lime">Also coming up</div></div><div class="rows">${upcoming.slice(1).map(upcomingRow).join("")}</div></div></section>` : "";
+
+  const why = `<section class="sec" id="why"><div class="wrap">
+    <p class="why-para">Curiosity is what keeps us open, playful and interesting. Between work, errands and endless scrolling, it's the first thing to fade. Curious Pickle exists to keep it alive: a lecture that makes you see the world a little differently, a drink in hand, and a room of people who still get excited about ideas. Come curious, and find the people on your wavelength.</p>
+  </div></section>`;
+
+  const how = `<section class="sec" id="how"><div class="wrap">
+    <div class="sec-head"><div class="caps lime">How it works</div><h2>From ticket to <em>conversation.</em></h2></div>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Grab a ticket</h3><p>Book on this page. Your drink is included.</p></div>
+      <div class="step"><div class="n">2</div><h3>Get a drink</h3><p>Arrive, order, find a seat. Say hi to whoever is next to you.</p></div>
+      <div class="step"><div class="n">3</div><h3>The lecture</h3><p>A proper lecture from someone who knows the subject inside out. No background needed.</p></div>
+      <div class="step"><div class="n">4</div><h3>Questions and conversation</h3><p>Ask the speaker anything, then keep talking with the room.</p></div>
+    </div>
+  </div></section>`;
+
+  const gallery = GALLERY.length ? `<section class="sec" id="gallery"><div class="wrap">
+    <div class="sec-head"><div class="caps lime">Gallery</div><h2>From past <em>lectures.</em></h2></div>
+    <div class="gallery">${GALLERY.map((g,i) => `<figure class="${i === 0 ? "big" : ""}">${g.video
+      ? `<video src="${esc(g.src)}" muted loop playsinline autoplay preload="metadata" aria-label="${esc(g.alt)}"></video>`
+      : `<img src="${esc(g.src)}" alt="${esc(g.alt)}" loading="lazy">`}</figure>`).join("")}</div>
+  </div></section>` : `<div id="gallery"></div>`;
+
+  const pastSec = past.length ? `<section id="past" class="sec"><div class="wrap">
+    <div class="sec-head"><div class="caps lime">Past lectures</div><h2>Already <em>served.</em></h2></div>
+    <div class="tiles">${past.map((l,i) => `<a class="tile t${i % 2}" href="#${l.id}">
+      <span class="when">${dp(l.date).mon} ${dp(l.date).y}</span>
+      <h3>${esc(fullTitle(l))}</h3>
+      ${l.subtitle ? `<p class="sub">${esc(l.subtitle)}</p>` : ""}
+      <p class="who">${esc(l.speaker)}, ${esc(l.role)}</p>
+    </a>`).join("")}</div>
+  </div></section>` : `<div id="past"></div>`;
+
+  const involve = `<section class="sec" id="involved"><div class="wrap">
+    <div class="sec-head"><div class="caps lime">Get involved</div><h2>Got something to <em>share?</em></h2></div>
+    <div class="involve">
+      <div><h3>Give a lecture</h3><p>Professor, researcher, practitioner or just very, very into something? Pitch a topic.</p>${CONFIG.whatsappDM ? `<a href="${dmUrl("Hi Curious Pickle! I'd like to give a lecture about: ")}" target="_blank" rel="noopener">Message on WhatsApp →</a>` : ""}</div>
+      <div><h3>Host at your venue</h3><p>Run a café or bar in Dubai with room for a curious crowd? Get in touch.</p>${CONFIG.whatsappDM ? `<a href="${dmUrl("Hi Curious Pickle! I'd like to host a lecture at my venue: ")}" target="_blank" rel="noopener">Message on WhatsApp →</a>` : ""}</div>
+    </div>
+  </div></section>`;
+
+  const faq = `<section class="sec" id="faq"><div class="wrap">
+    <div class="sec-head"><div class="caps lime">FAQ</div><h2>Frequently asked <em>questions.</em></h2></div>
+    <div class="faq">${FAQ.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
+  </div></section>`;
+
+  const opening = `<section class="opening"><div class="wrap">
+    <h1>Lectures in cozy<br>cafés and bars<br><span class="l3">of <em>Dubai</em><img class="sticker" src="img/cocktail.svg" alt="" aria-hidden="true"></span></h1>
+    <p class="sub">With a side plot of meeting other intellectually curious people</p>
+    ${next ? `<a class="btn btn-lime" href="#home" data-jump="booking">Get your tickets <span aria-hidden="true">→</span></a>` : ""}
+  </div></section>`;
+
+  const bookAgain = next ? `<section class="sec book-again"><div class="wrap">
+    <div><div class="caps lime">Our next lecture</div><h2>${titleHTML(next)}</h2><p>${dp(next.date).day} ${dp(next.date).d} ${dp(next.date).mon}, ${timeRange(next)} · ${esc(next.venue)}, ${esc(next.area)}${next.tiers[0] ? ` · ${price(next.tiers[0].price)}` : ""}</p></div>
+    <a class="btn btn-lime" href="#home" data-jump="booking">Book your seat</a>
+  </div></section>` : "";
+  const stickyBook = next ? `<a class="stickybook" href="#home" data-jump="booking"><span><b>${esc(fullTitle(next))}</b> ${dp(next.date).day} ${dp(next.date).d} ${dp(next.date).mon}</span><span class="go">Book</span></a>` : "";
+
+  return shell(opening + why + top + more + gallery + pastSec + faq + communityBand()) + stickyBook;
+}
+
+function lecturePage(l){
+  const p = dp(l.date), done = isPast(l);
+  const body = `<div class="wrap">
+    <a class="back" href="#home">← All lectures</a>
+    <div class="lp">
+      <div class="main">
+        <div class="caps lime">Lecture over drinks · ${no(l.number)}${done ? " · Already served" : ""}</div>
+        <h1>${titleHTML(l)}</h1>
+        ${l.subtitle ? `<p class="subtitle" style="font-family:var(--display);font-weight:500;font-size:1.5rem;margin-top:10px">${esc(l.subtitle)}</p>` : ""}
+        <p class="who">A talk with <b>${esc(l.speaker)}</b> · ${esc(l.role)}${l.org ? `, ${esc(l.org)}` : ""}</p>
+        <div class="facts num">
+          <div><div class="k">Date</div><div class="v">${p.day} ${p.d} ${p.mon} ${p.y}</div></div>
+          <div><div class="k">Time</div><div class="v">${timeRange(l)}</div></div>
+          <div><div class="k">Venue</div><div class="v">${esc(l.venue)}, ${esc(l.area)}</div></div>
+        </div>
+        ${done ? "" : bookingCard(l, false)}
+        <div class="block"><h2>The talk</h2>${(l.details && l.details.length ? l.details : [l.blurb]).map(p => `<p>${esc(p)}</p>`).join("")}</div>
+        ${l.bio ? `<div class="block"><h2>The speaker</h2><p>${esc(l.bio)}</p></div>` : ""}
+        ${done ? "" : `<div class="block"><h2>How the evening runs</h2><div class="run">
+          <div><span class="k num">${clock(l.start)}</span><span><b>Arrive</b>, ${l.includes ? "grab your drink" : "order a drink"}, find a seat</span></div>
+          <div><span class="k">Then</span><span><b>The lecture</b>. No background needed</span></div>
+          <div><span class="k">After</span><span><b>Q&amp;A and discussion</b> with the speaker</span></div>
+          <div><span class="k num">${clock(l.end)}</span><span><b>Wrap up</b>, or stay and keep talking</span></div>
+        </div></div>`}
+      </div>
+      <div class="side"><img src="${esc(l.poster)}" alt="Poster for ${esc(fullTitle(l))}"></div>
+    </div>
+  </div>`;
+  return shell(body + communityBand());
+}
+
+function wirePayments(){
+  document.querySelectorAll("[data-lecture]").forEach(card => {
+    const l = LECTURES.find(x => x.id === card.dataset.lecture);
+    const slot = card.querySelector(".payslot");
+    const draw = () => {
+      const sel = card.querySelector("input:checked");
+      const t = sel ? l.tiers[+sel.value] : null;
+      if (!t) slot.innerHTML = `<span class="btn btn-lime btn-wide" aria-disabled="true">Choose a ticket</span>`;
+      else if (!t.ziinaLink) slot.innerHTML = `<span class="btn btn-lime btn-wide" aria-disabled="true">Tickets opening soon</span>`;
+      else slot.innerHTML = ext(t.ziinaLink, `Pay ${price(t.price)} with Ziina`, "btn btn-lime btn-wide");
+    };
+    const first = card.querySelector("input:not(:disabled)");
+    if (first) first.checked = true;
+    card.addEventListener("change", draw);
+    draw();
+  });
+}
+
+function route(){
+  const l = LECTURES.find(x => x.id === location.hash.slice(1));
+  $("#app").innerHTML = l ? lecturePage(l) : home();
+  document.title = l ? `${fullTitle(l)} · Curious Pickle` : "Curious Pickle Lectures";
+  wirePayments();
+  if (l) window.scrollTo(0,0);
+}
+
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-jump]");
+  if (!a) return;
+  e.preventDefault();
+  const go = () => { const el = document.getElementById(a.dataset.jump); if (el) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+  if (location.hash && location.hash !== "#home"){ location.hash = "home"; setTimeout(go, 40); } else go();
+});
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
