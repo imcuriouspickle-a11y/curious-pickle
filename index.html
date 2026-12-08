@@ -566,9 +566,8 @@ function nextLecture(l){
         <li>${ICO.pin}<span>${esc(l.venue)}, ${esc(l.area)}${l.mapUrl ? ` <a class="map" href="${esc(l.mapUrl)}" target="_blank" rel="noopener">Open in Google Maps ↗</a>` : ""}</span></li>
         ${t ? `<li>${ICO.tix}${price(t.price)}${l.includes ? `, includes ${esc(l.includes)}` : ""}</li>` : ""}
       </ul>
-      ${l.agenda ? `<ol class="ev-agenda">${l.agenda.map(([t,x]) => `<li><span class="t num">${esc(t)}</span><span>${esc(x)}</span></li>`).join("")}</ol>` : ""}
       <div class="ev-buy">
-        ${l.going ? `<p class="going"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><b class="num">${l.going} people</b> are already coming</p>` : ""}
+        ${l.going ? `<p class="going"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Join <b class="num">${l.going} curious people</b> who have already booked</p>` : ""}
         <fieldset class="tiers"${l.tiers.length > 1 ? "" : " hidden"}><legend>Choose a ticket</legend>${l.tiers.map((t,i) => `<label class="tier" for="tier-${l.id}-${i}"><span><input type="radio" name="tier-${l.id}" id="tier-${l.id}-${i}" value="${i}"> <b>${esc(t.name)}</b></span><b class="num">${price(t.price)}</b></label>`).join("")}</fieldset>
         <div class="payslot"></div>
         <a class="more" href="#${l.id}">More about this lecture →</a>
